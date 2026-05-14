@@ -6,12 +6,14 @@ A robust traffic-control system built with Node.js and Express. This project man
 🚀 Installation & Running
 Setup: Clone the repository, enter the directory, and run npm install.Then node server.js to run 
 
-Start the Server: Run npm start. The server will be live at http://localhost:3000.
+Start the Server: Run npm start. The server will be live 
 
 Traffic Simulation: In a separate terminal, run npm run simulate to see 15 users hitting the site at once.
 
+http://localhost:3000/enter - url to use
+
 🔗 Live Interaction (Testing URLs)
-Main Gateway: http://localhost:3000/enter — Entry point. Redirects to /index.html or /waiting.html.
+Main Gateway and live entry to website: http://localhost:3000/enter — Entry point. Redirects to /index.html or /waiting.html.
 
 System State: http://localhost:3000/state — JSON view of current active users and queue positions.
 
