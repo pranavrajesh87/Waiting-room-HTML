@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Main Site</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Georgia, serif;
+      background: #f5f4f0;
+      color: #1a1a1a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 3rem 3.5rem;
+      max-width: 520px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #e6f4ea;
+      color: #2d6a4f;
+      font-family: monospace;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+      letter-spacing: 0.5px;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      font-weight: normal;
+      margin-bottom: 0.75rem;
+      color: #111;
+    }
+
+    p {
+      font-size: 0.95rem;
+      color: #555;
+      line-height: 1.7;
+      margin-bottom: 1.5rem;
+    }
+
+    .user-info {
+      background: #f9f9f9;
+      border: 1px solid #e8e8e8;
+      border-radius: 4px;
+      padding: 0.9rem 1.2rem;
+      font-family: monospace;
+      font-size: 13px;
+      color: #333;
+      margin-bottom: 1.5rem;
+      text-align: left;
+    }
+
+    .user-info span {
+      color: #888;
+    }
+
+    .leave-btn {
+      background: none;
+      border: 1px solid #ccc;
+      color: #555;
+      padding: 8px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      font-family: Georgia, serif;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .leave-btn:hover {
+      background: #f0f0f0;
+      border-color: #aaa;
+    }
+
+    .footer {
+      margin-top: 2rem;
+      font-size: 12px;
+      color: #aaa;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="card">
+    <div class="badge">● ADMITTED</div>
+    <h1>You're in.</h1>
+    <p>Welcome to the main site. Your session is active. You were admitted through the virtual waiting room.</p>
+
+    <div class="user-info" id="user-info">
+      <span>userId: </span><span id="display-uid">—</span><br />
+      <span>admitted at: </span><span id="display-time">—</span>
+    </div>
+
+    <button class="leave-btn" id="leave-btn">Leave session</button>
+
+    <div class="footer">Session expires after 5 minutes of inactivity.</div>
+  </div>
+
+  <script>
+    // Read userId from URL param (set by waiting.html on redirect)
+    const params = new URLSearchParams(window.location.search);
+    const userId = params.get('userId');
+
+    if (userId) {
+      document.getElementById('display-uid').textContent = userId;
+      document.getElementById('display-time').textContent = new Date().toLocaleTimeString();
+    }
+
+    document.getElementById('leave-btn').addEventListener('click', function () {
+      if (!userId) return;
+
+      fetch('/leave/' + userId)
+        .then(r => r.json())
+        .then(() => {
+          window.location.href = '/';
+        })
+        .catch(() => {
+          window.location.href = '/';
+        });
+    });
+  </script>
+
+</body>
+
+</html>

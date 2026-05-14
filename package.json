@@ -1,0 +1,14 @@
+{
+  "name": "virtual-waiting-room",
+  "version": "1.0.0",
+  "description": "Virtual Waiting Room (VWR) system — queues excess users and admits them as capacity frees up",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "simulate": "node simulate.js"
+  },
+  "dependencies": {
+    "express": "^4.22.2",
+    "uuid": "^9.0.1"
+  }
+}

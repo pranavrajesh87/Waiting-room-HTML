@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Waiting Room</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Georgia, serif;
+      background: #f5f4f0;
+      color: #1a1a1a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 3rem 3.5rem;
+      max-width: 520px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #fff8e1;
+      color: #7a5c00;
+      font-family: monospace;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+      letter-spacing: 0.5px;
+    }
+
+    .badge.admitted {
+      background: #e6f4ea;
+      color: #2d6a4f;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      font-weight: normal;
+      margin-bottom: 0.5rem;
+      color: #111;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #888;
+      margin-bottom: 2rem;
+    }
+
+    /* Position display */
+    .position-block {
+      margin: 1.5rem 0;
+    }
+
+    .position-number {
+      font-size: 4rem;
+      font-weight: bold;
+      color: #111;
+      line-height: 1;
+    }
+
+    .position-label {
+      font-size: 0.85rem;
+      color: #999;
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-family: monospace;
+    }
+
+    /* Info rows */
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #eee;
+      padding: 0.75rem 0;
+      font-size: 13px;
+    }
+
+    .info-row:last-of-type {
+      border-bottom: 1px solid #eee;
+      margin-bottom: 1.5rem;
+    }
+
+    .info-label {
+      color: #999;
+      font-family: monospace;
+    }
+
+    .info-value {
+      color: #333;
+      font-weight: 500;
+    }
+
+    /* Progress bar */
+    .progress-wrap {
+      background: #efefef;
+      border-radius: 3px;
+      height: 6px;
+      margin: 1.2rem 0 0.4rem;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: #f0a500;
+      border-radius: 3px;
+      transition: width 0.8s ease;
+    }
+
+    .progress-label {
+      font-size: 11px;
+      color: #bbb;
+      font-family: monospace;
+      text-align: left;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Pulse dot */
+    .pulse-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 1.5rem;
+      font-size: 13px;
+      color: #aaa;
+      font-family: monospace;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f0a500;
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.25;
+      }
+    }
+
+    /* Admitted state */
+    .admitted-msg {
+      display: none;
+      font-size: 1.1rem;
+      color: #2d6a4f;
+      margin: 1.5rem 0;
+    }
+
+    .redirect-note {
+      font-size: 12px;
+      color: #aaa;
+      font-family: monospace;
+    }
+
+    /* Error state */
+    .error-msg {
+      display: none;
+      background: #fff3f3;
+      border: 1px solid #f5c6c6;
+      border-radius: 4px;
+      padding: 0.8rem 1rem;
+      font-size: 13px;
+      color: #a00;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="card">
+
+    <div class="badge" id="status-badge">⏳ WAITING</div>
+
+    <h1 id="main-heading">Please wait</h1>
+    <p class="subtitle" id="main-sub">The site is at full capacity right now.</p>
+
+    <!-- While queued -->
+    <div id="queue-view">
+      <div class="position-block">
+        <div class="position-number" id="pos-number">—</div>
+        <div class="position-label">your position in line</div>
+      </div>
+
+      <div class="info-row">
+        <span class="info-label">userId</span>
+        <span class="info-value" id="info-uid">—</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">est. wait</span>
+        <span class="info-value" id="info-wait">—</span>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progress-bar" style="width: 0%"></div>
+      </div>
+      <div class="progress-label" id="progress-label">checking queue...</div>
+
+      <div class="pulse-wrap">
+        <div class="dot"></div>
+        <span id="poll-status">Checking your status...</span>
+      </div>
+    </div>
+
+    <!-- When admitted -->
+    <div class="admitted-msg" id="admitted-msg">
+      ✓ You've been admitted! Redirecting you now...
+    </div>
+    <div class="redirect-note" id="redirect-note" style="display:none">
+      If you are not redirected automatically, <a href="#" id="manual-link">click here</a>.
+    </div>
+
+    <!-- Error fallback -->
+    <div class="error-msg" id="error-msg">
+      Could not reach the server. Will retry...
+    </div>
+
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const userId = params.get('userId');
+
+    // If no userId, something went wrong — go back to entry
+    if (!userId) {
+      window.location.href = '/';
+    }
+
+    document.getElementById('info-uid').textContent = userId;
+
+    let pollInterval = null;
+    let lastPosition = null;
+    let admitted = false;
+
+    function updateProgress(position) {
+      // Rough visual: closer to front = more of bar filled
+      // We don't know total queue size, so just show 1-5 as 0-80%
+      // Position 1 = almost done (high fill), position 10+ = low fill
+      const fill = Math.max(5, Math.min(90, Math.round((1 / position) * 90)));
+      document.getElementById('progress-bar').style.width = fill + '%';
+      document.getElementById('progress-label').textContent =
+        position === 1 ? 'you\'re next!' : 'approximately ' + fill + '% through the queue';
+    }
+
+    function pollStatus() {
+      fetch('/status/' + userId)
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          document.getElementById('error-msg').style.display = 'none';
+
+          if (data.status === 'admitted' && !admitted) {
+            admitted = true;
+            clearInterval(pollInterval);
+
+            // Update UI
+            document.getElementById('status-badge').textContent = '✓ ADMITTED';
+            document.getElementById('status-badge').classList.add('admitted');
+            document.getElementById('main-heading').textContent = 'You\'re in!';
+            document.getElementById('main-sub').textContent = 'Taking you to the site...';
+            document.getElementById('queue-view').style.display = 'none';
+            document.getElementById('admitted-msg').style.display = 'block';
+            document.getElementById('redirect-note').style.display = 'block';
+
+            var dest = '/index.html?userId=' + encodeURIComponent(userId);
+            document.getElementById('manual-link').href = dest;
+
+            // Redirect after short delay
+            setTimeout(function () {
+              window.location.href = dest;
+            }, 1800);
+
+          } else if (data.status === 'queued') {
+            var pos = data.position;
+            document.getElementById('pos-number').textContent = '#' + pos;
+            document.getElementById('info-wait').textContent = data.estimatedWait || '—';
+            document.getElementById('poll-status').textContent =
+              'Next check in 5 seconds...';
+
+            if (pos !== lastPosition) {
+              updateProgress(pos);
+              lastPosition = pos;
+            }
+
+          } else if (data.status === 'unknown') {
+            // Session may have expired
+            document.getElementById('poll-status').textContent = 'Session not found. Refreshing...';
+            clearInterval(pollInterval);
+            setTimeout(function () {
+              window.location.href = '/';
+            }, 2500);
+          }
+        })
+        .catch(function () {
+          document.getElementById('error-msg').style.display = 'block';
+          document.getElementById('poll-status').textContent = 'Server unreachable, retrying...';
+        });
+    }
+
+    // Poll immediately, then every 5 seconds
+    pollStatus();
+    pollInterval = setInterval(pollStatus, 5000);
+  </script>
+
+</body>
+
+</html>
