@@ -26,6 +26,14 @@ Real-Time UI: The waiting page polls the server every 5 seconds and auto-redirec
 
 Tech Stack: Node.js, Express, Vanilla HTML5, CSS3, JavaScript (ES6+).
 
+🎨 Frontend Experience
+
+Live Progress Bar: A dynamic CSS bar that fills up as the user moves from the back of the line toward the #1 position.
+
+Real-Time Polling: The waiting.html page uses setInterval to check /status/:userId every 5 seconds, ensuring zero-latency admission.
+
+Estimated Wait Countdown: Dynamically calculates and displays minutes/seconds remaining based on the ADMIT_RATE.
+
 📂 Project Structure
 server.js: Core logic, API endpoints, and admission engine.
 
@@ -36,3 +44,4 @@ public/waiting.html: UI for queued users with progress bar & countdown.
 public/index.html: The "Main Site" accessed after admission.
 
 package.json: Project dependencies and scripts.
+
